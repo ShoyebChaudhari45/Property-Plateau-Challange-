@@ -74,34 +74,36 @@ export const PropertyMap = ({ properties, onMarkerClick, highlightedProperty }: 
         scrollWheelZoom={true}
         style={{ height: "100%", width: "100%" }}
       >
-        <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
-        <MapBounds properties={properties} />
-        {properties.map((property) => (
-          <Marker
-            key={property.id}
-            position={[property.lat, property.lng]}
-            icon={highlightedProperty === property.id ? HighlightedIcon : DefaultIcon}
-            eventHandlers={{
-              click: () => onMarkerClick(property),
-            }}
-          >
-            <Popup>
-              <div className="min-w-[200px]">
-                <img
-                  src={property.image}
-                  alt={property.title}
-                  className="w-full h-32 object-cover rounded mb-2"
-                />
-                <h3 className="font-semibold text-sm mb-1">{property.title}</h3>
-                <p className="text-xs text-muted-foreground mb-2">{property.address}</p>
-                <p className="font-bold text-primary">
-                  ₹{property.price.toLocaleString("en-IN")}
-                  {property.type === "Rent" && <span className="text-xs">/mo</span>}
-                </p>
-              </div>
-            </Popup>
-          </Marker>
-        ))}
+        <>
+          <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
+          <MapBounds properties={properties} />
+          {properties.map((property) => (
+            <Marker
+              key={property.id}
+              position={[property.lat, property.lng]}
+              icon={highlightedProperty === property.id ? HighlightedIcon : DefaultIcon}
+              eventHandlers={{
+                click: () => onMarkerClick(property),
+              }}
+            >
+              <Popup>
+                <div className="min-w-[200px]">
+                  <img
+                    src={property.image}
+                    alt={property.title}
+                    className="w-full h-32 object-cover rounded mb-2"
+                  />
+                  <h3 className="font-semibold text-sm mb-1">{property.title}</h3>
+                  <p className="text-xs text-muted-foreground mb-2">{property.address}</p>
+                  <p className="font-bold text-primary">
+                    ₹{property.price.toLocaleString("en-IN")}
+                    {property.type === "Rent" && <span className="text-xs">/mo</span>}
+                  </p>
+                </div>
+              </Popup>
+            </Marker>
+          ))}
+        </>
       </MapContainer>
     </div>
   );
