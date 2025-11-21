@@ -2,7 +2,7 @@ import { useState, useEffect, useMemo } from "react";
 import { Property, mockProperties } from "@/data/mockProperties";
 import { Filters, FilterState } from "@/components/Filters";
 import { PropertyCard } from "@/components/PropertyCard";
-import { PropertyMap } from "@/components/PropertyMap";
+import { PropertyMapWrapper } from "@/components/PropertyMapWrapper";
 import { Bookmarks } from "@/components/Bookmarks";
 import { PropertyDrawer } from "@/components/PropertyDrawer";
 import { Button } from "@/components/ui/button";
@@ -202,7 +202,7 @@ const PropertySearch = () => {
                   onViewDetails={handleViewDetails}
                 />
               ) : showMap ? (
-                <PropertyMap
+                <PropertyMapWrapper
                   properties={filteredProperties}
                   onMarkerClick={handleMarkerClick}
                   highlightedProperty={highlightedProperty}
