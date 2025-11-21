@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { useEffect } from "react";
 import { MapContainer, TileLayer, Marker, Popup, useMap } from "react-leaflet";
 import { Property } from "@/data/mockProperties";
@@ -22,18 +21,6 @@ const DefaultIcon = L.icon({
 
 L.Marker.prototype.options.icon = DefaultIcon;
 
-// Custom highlighted marker
-const HighlightedIcon = L.icon({
-  iconUrl: icon,
-  iconRetinaUrl: iconRetina,
-  shadowUrl: iconShadow,
-  iconSize: [35, 57],
-  iconAnchor: [17, 57],
-  popupAnchor: [1, -48],
-  shadowSize: [51, 51],
-  className: "highlighted-marker",
-});
-
 interface PropertyMapProps {
   properties: Property[];
   onMarkerClick: (property: Property) => void;
@@ -41,7 +28,7 @@ interface PropertyMapProps {
 }
 
 // Component to fit map bounds
-const MapBounds = ({ properties }: { properties: Property[] }) => {
+function MapBounds({ properties }: { properties: Property[] }) {
   const map = useMap();
 
   useEffect(() => {
@@ -52,53 +39,11 @@ const MapBounds = ({ properties }: { properties: Property[] }) => {
   }, [properties, map]);
 
   return null;
-};
-
-// Separate component for markers to ensure proper context
-const PropertyMarkers = ({ 
-  properties, 
-  highlightedProperty, 
-  onMarkerClick 
-}: {
-  properties: Property[];
-  highlightedProperty?: string;
-  onMarkerClick: (property: Property) => void;
-}) => {
-  return (
-    <>
-      {properties.map((property) => (
-        <Marker
-          key={property.id}
-          position={[property.lat, property.lng]}
-          icon={highlightedProperty === property.id ? HighlightedIcon : DefaultIcon}
-          eventHandlers={{
-            click: () => onMarkerClick(property),
-          }}
-        >
-          <Popup>
-            <div className="min-w-[200px]">
-              <img
-                src={property.image}
-                alt={property.title}
-                className="w-full h-32 object-cover rounded mb-2"
-              />
-              <h3 className="font-semibold text-sm mb-1">{property.title}</h3>
-              <p className="text-xs text-muted-foreground mb-2">{property.address}</p>
-              <p className="font-bold text-primary">
-                ₹{property.price.toLocaleString("en-IN")}
-                {property.type === "Rent" && <span className="text-xs">/mo</span>}
-              </p>
-            </div>
-          </Popup>
-        </Marker>
-      ))}
-    </>
-  );
-};
+}
 
 export const PropertyMap = ({ properties, onMarkerClick, highlightedProperty }: PropertyMapProps) => {
   // Default center if no properties
-  const defaultCenter: [number, number] = [20.5937, 78.9629]; // India center
+  const defaultCenter: [number, number] = [20.5937, 78.9629];
 
   if (properties.length === 0) {
     return (
@@ -108,6 +53,17 @@ export const PropertyMap = ({ properties, onMarkerClick, highlightedProperty }: 
     );
   }
 
+  // Create custom icon for highlighted property
+  const highlightedIcon = L.icon({
+    iconUrl: icon,
+    iconRetinaUrl: iconRetina,
+    shadowUrl: iconShadow,
+    iconSize: [35, 57],
+    iconAnchor: [17, 57],
+    popupAnchor: [1, -48],
+    shadowSize: [51, 51],
+  });
+
   return (
     <div className="h-full w-full rounded-lg overflow-hidden shadow-lg">
       <MapContainer
@@ -116,13 +72,37 @@ export const PropertyMap = ({ properties, onMarkerClick, highlightedProperty }: 
         scrollWheelZoom={true}
         style={{ height: "100%", width: "100%" }}
       >
-        <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
-        <MapBounds properties={properties} />
-        <PropertyMarkers 
-          properties={properties} 
-          highlightedProperty={highlightedProperty}
-          onMarkerClick={onMarkerClick}
+        <TileLayer
+          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
         />
+        <MapBounds properties={properties} />
+        {properties.map((property) => (
+          <Marker
+            key={property.id}
+            position={[property.lat, property.lng]}
+            icon={highlightedProperty === property.id ? highlightedIcon : DefaultIcon}
+            eventHandlers={{
+              click: () => onMarkerClick(property),
+            }}
+          >
+            <Popup>
+              <div className="min-w-[200px]">
+                <img
+                  src={property.image}
+                  alt={property.title}
+                  className="w-full h-32 object-cover rounded mb-2"
+                />
+                <h3 className="font-semibold text-sm mb-1">{property.title}</h3>
+                <p className="text-xs text-muted-foreground mb-2">{property.address}</p>
+                <p className="font-bold text-primary">
+                  ₹{property.price.toLocaleString("en-IN")}
+                  {property.type === "Rent" && <span className="text-xs">/mo</span>}
+                </p>
+              </div>
+            </Popup>
+          </Marker>
+        ))}
       </MapContainer>
     </div>
   );
